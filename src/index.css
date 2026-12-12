@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink-950: #070a16;
+  --color-ink-900: #0b1022;
+  --color-ink-850: #10162d;
+  --color-ink-800: #151c38;
+  --color-ink-700: #212a4d;
+  --color-ink-600: #2f3a66;
+  --color-ink-400: #7d87b3;
+  --color-ink-300: #a3abd1;
+  --color-ink-100: #e6e9f7;
+  --color-violeta: #8b5cf6;
+  --color-cian: #22d3ee;
+  --color-esmeralda: #34d399;
+  --color-ambar: #fbbf24;
+  --color-rosa: #fb7185;
+  --color-cielo: #60a5fa;
+  --color-fucsia: #e879f9;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-ink-950 text-ink-100 font-sans antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(139, 92, 246, .18), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(34, 211, 238, .12), transparent 60%);
+  background-attachment: fixed;
+}
+.num { font-variant-numeric: tabular-nums; }
+.card {
+  @apply rounded-2xl border border-white/[.06] bg-ink-900/70 backdrop-blur-xl;
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+}
+.chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide; }
+.grad-text { background: linear-gradient(90deg, #c4b5fd, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #2f3a66; border-radius: 8px; }
+
+/* React Flow en modo oscuro */
+.react-flow { --xy-background-color: transparent; }
+.react-flow__controls { @apply rounded-xl overflow-hidden border border-white/10; box-shadow: none; }
+.react-flow__controls-button { background: #151c38; border-bottom: 1px solid rgba(255,255,255,.06); fill: #a3abd1; }
+.react-flow__controls-button:hover { background: #212a4d; }
+.react-flow__minimap { background: #0b1022; border-radius: 12px; border: 1px solid rgba(255,255,255,.06); }
+.react-flow__attribution { display: none; }
+@keyframes dash { to { stroke-dashoffset: -20; } }
+.edge-flow { stroke-dasharray: 6 4; animation: dash 1s linear infinite; }
