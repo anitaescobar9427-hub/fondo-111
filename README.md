@@ -18,6 +18,9 @@ Aplicación web para gerenciar el holding familiar como un fondo de inversión: 
 | `/proyectos/:id` | Tablero del proyecto: KPIs, flujo de caja por periodo, ingresos por línea, balance, deudas y carpeta |
 | `/deuda` | Deuda por acreedor y proyecto, abonos en especie, costo financiero |
 
+## Publicación
+Cada push a `main` publica la app en GitHub Pages (`.github/workflows/deploy.yml`). En el repo: Settings › Pages › Source: GitHub Actions.
+
 ## Desarrollo
 
 ```bash
