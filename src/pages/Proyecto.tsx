@@ -108,7 +108,7 @@ export default function Proyecto() {
             <CartesianGrid {...grid} />
             <XAxis dataKey="label" {...ejes} interval="preserveStartEnd" minTickGap={14} />
             <YAxis {...ejes} tickFormatter={compacto} width={70} />
-            <ReferenceLine y={0} stroke="rgba(255,255,255,.25)" />
+            <ReferenceLine y={0} stroke="rgba(20,26,51,.25)" />
             {tooltip}
             <Area dataKey="Caja acumulada" type="monotone" stroke="#22d3ee" strokeWidth={2.5} fill="url(#gA)" />
             <Bar dataKey="Ingresos" fill="#34d399" radius={[5, 5, 0, 0]} />

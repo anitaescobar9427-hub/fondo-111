@@ -43,7 +43,7 @@ export default function ImportarExcel({ t, empresa, cerrar, listo }: { t: Tesore
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" onClick={cerrar}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#141a33]/30 p-4 backdrop-blur-sm" onClick={cerrar}>
       <div className="card flex max-h-[90vh] w-full max-w-4xl flex-col p-6" onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><FileSpreadsheet size={18} /> Importar pendientes desde Excel</h3><button onClick={cerrar} className="ico"><XIcon size={16} /></button></div>
         <p className="mb-4 text-sm text-ink-300">El archivo debe tener una fila de títulos con FECHA y VALOR (y si las tiene, DETALLE, CENTRO DE COSTO, CONCEPTO y OBSERVACIÓN). Los pagos que ya están cargados con la misma fecha, detalle y valor no se repiten.</p>

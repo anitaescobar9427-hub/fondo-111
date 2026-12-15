@@ -34,7 +34,7 @@ function EntNode({ data }: NodeProps<Node<NData>>) {
   const t = TIPO_ENT[data.e.tipo]; const Icon = t.icon
   return (
     <div className={`w-[260px] rounded-2xl border px-3 py-2.5 backdrop-blur transition-all duration-200 ${data.sel ? 'scale-[1.04]' : ''}`}
-      style={{ opacity: data.dim ? 0.18 : 1, borderColor: data.sel ? t.c : 'rgba(255,255,255,.08)', background: `linear-gradient(135deg, ${t.c}22, rgba(16,22,45,.92) 55%)`, boxShadow: data.sel ? `0 0 0 3px ${t.c}33, 0 12px 40px -10px ${t.c}88` : '0 8px 24px -16px rgba(0,0,0,.8)' }}>
+      style={{ opacity: data.dim ? 0.18 : 1, borderColor: data.sel ? t.c : 'rgba(20,26,51,.08)', background: `linear-gradient(135deg, ${t.c}22, rgba(255,255,255,.96) 60%)`, boxShadow: data.sel ? `0 0 0 3px ${t.c}33, 0 12px 40px -10px ${t.c}88` : '0 6px 18px -12px rgba(20,26,51,.25)' }}>
       <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-transparent" />
       <div className="flex items-center gap-2.5">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl" style={{ background: `${t.c}26`, color: t.c }}><Icon size={16} /></span>
@@ -104,8 +104,8 @@ export default function Mapa() {
         style: { stroke: t.c, strokeWidth: w, opacity: on ? (r.estado === 'por confirmar' ? 0.5 : 0.85) : 0.05, strokeDasharray: t.dash },
         markerEnd: { type: MarkerType.ArrowClosed, color: t.c, width: 14, height: 14 },
         label: sel && on && r.monto ? millones(r.monto) : undefined,
-        labelStyle: { fill: '#fff', fontSize: 11, fontWeight: 600 },
-        labelBgStyle: { fill: '#151c38', fillOpacity: 0.95 }, labelBgPadding: [6, 3] as [number, number], labelBgBorderRadius: 6,
+        labelStyle: { fill: '#141a33', fontSize: 11, fontWeight: 600 },
+        labelBgStyle: { fill: '#ffffff', fillOpacity: 0.95 }, labelBgPadding: [6, 3] as [number, number], labelBgBorderRadius: 6,
       }
     })
     return { nodes, edges }
@@ -141,7 +141,7 @@ export default function Mapa() {
       <div className="relative min-h-0 flex-1">
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.08 }} minZoom={0.2} maxZoom={1.8}
         onNodeClick={(_, n) => n.type === 'ent' && setSel(s => (s === n.id ? null : n.id))} onPaneClick={() => setSel(null)} nodesConnectable={false} proOptions={{ hideAttribution: true }}>
-        <Background color="rgba(255,255,255,.05)" gap={28} />
+        <Background color="rgba(20,26,51,.05)" gap={28} />
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
 

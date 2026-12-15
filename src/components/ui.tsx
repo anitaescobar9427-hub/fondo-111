@@ -37,14 +37,14 @@ export function Kpi({ label, value, hint, icon: Icon, tone = 'violeta', trend }:
 
 export type Tone = 'violeta' | 'cian' | 'esmeralda' | 'ambar' | 'rosa' | 'cielo' | 'fucsia' | 'gris'
 export const TONOS: Record<Tone, { c: string; bg: string }> = {
-  violeta: { c: '#a78bfa', bg: 'rgba(139,92,246,.16)' },
-  cian: { c: '#22d3ee', bg: 'rgba(34,211,238,.14)' },
-  esmeralda: { c: '#34d399', bg: 'rgba(52,211,153,.14)' },
-  ambar: { c: '#fbbf24', bg: 'rgba(251,191,36,.14)' },
-  rosa: { c: '#fb7185', bg: 'rgba(251,113,133,.14)' },
-  cielo: { c: '#60a5fa', bg: 'rgba(96,165,250,.14)' },
-  fucsia: { c: '#e879f9', bg: 'rgba(232,121,249,.14)' },
-  gris: { c: '#a3abd1', bg: 'rgba(163,171,209,.12)' },
+  violeta: { c: '#7c3aed', bg: 'rgba(139,92,246,.16)' },
+  cian: { c: '#0e7490', bg: 'rgba(34,211,238,.14)' },
+  esmeralda: { c: '#047857', bg: 'rgba(52,211,153,.14)' },
+  ambar: { c: '#b45309', bg: 'rgba(251,191,36,.14)' },
+  rosa: { c: '#be123c', bg: 'rgba(251,113,133,.14)' },
+  cielo: { c: '#1d4ed8', bg: 'rgba(96,165,250,.14)' },
+  fucsia: { c: '#a21caf', bg: 'rgba(232,121,249,.14)' },
+  gris: { c: '#4a5373', bg: 'rgba(163,171,209,.12)' },
 }
 
 export function semaforoTone(s?: string | null): Tone {
@@ -74,7 +74,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
     <div className="inline-flex rounded-xl border border-white/[.06] bg-ink-950/60 p-1">
       {options.map(o => (
         <button key={o.value} onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${value === o.value ? 'bg-gradient-to-r from-violeta to-cian text-white shadow' : 'text-ink-300 hover:text-white'}`}>
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${value === o.value ? 'bg-gradient-to-r from-violeta to-cian text-[#fff] shadow' : 'text-ink-300 hover:text-[#fff]'}`}>
           {o.label}
         </button>
       ))}

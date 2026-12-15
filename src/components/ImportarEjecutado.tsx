@@ -52,7 +52,7 @@ export default function ImportarEjecutado({ t, empresa, cerrar, listo }: { t: Te
   const rango = nuevas.length ? `${fechaLarga(nuevas.reduce((a, f) => f.fecha < a ? f.fecha : a, nuevas[0].fecha))} a ${fechaLarga(nuevas.reduce((a, f) => f.fecha > a ? f.fecha : a, nuevas[0].fecha))}` : ''
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" onClick={cerrar}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#141a33]/30 p-4 backdrop-blur-sm" onClick={cerrar}>
       <div className="card flex max-h-[90vh] w-full max-w-5xl flex-col p-6" onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><FileCheck2 size={18} /> Cargar lo ejecutado</h3><button onClick={cerrar} className="ico"><XIcon size={16} /></button></div>
         <p className="mb-4 text-sm text-ink-300">Sube el archivo de base de datos de pagos de la empresa (el que se alimenta a diario). Se lee la hoja BASE DE DATOS, solo se agregan los movimientos nuevos y luego se cruzan con los pagos programados: si coinciden el valor y la fecha, el pago queda como pagado.</p>

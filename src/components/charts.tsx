@@ -3,11 +3,11 @@ import type { ReactElement } from 'react'
 import { millones } from '../lib/format'
 
 export const ejes = {
-  tick: { fill: '#7d87b3', fontSize: 11 },
+  tick: { fill: '#6b7493', fontSize: 11 },
   axisLine: false as const,
   tickLine: false as const,
 }
-export const grid = { stroke: 'rgba(255,255,255,.06)', vertical: false }
+export const grid = { stroke: 'rgba(20,26,51,.06)', vertical: false }
 
 type TipPayload = { name?: string; value?: number; color?: string; dataKey?: string; payload?: Record<string, unknown> }
 export function Tip({ active, payload, label }: { active?: boolean; payload?: TipPayload[]; label?: string }) {

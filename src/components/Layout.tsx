@@ -17,9 +17,9 @@ export default function Layout({ modo }: { modo: 'local' | 'nube' }) {
   const full = loc.pathname.startsWith('/mapa')
   return (
     <div className="flex min-h-full">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[.05] bg-ink-950/60 px-4 py-6 backdrop-blur-xl lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[.07] bg-ink-900/80 px-4 py-6 backdrop-blur-xl lg:flex">
         <div className="flex items-center gap-3 px-2">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violeta to-cian text-sm font-extrabold text-white shadow-lg shadow-violeta/30">111</div>
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violeta to-cian text-sm font-extrabold text-[#fff] shadow-lg shadow-violeta/30">111</div>
           <div>
             <div className="text-sm font-bold text-white">Fondo Familiar</div>
             <div className="text-[11px] text-ink-400">Tablero gerencial</div>

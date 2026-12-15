@@ -138,7 +138,7 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
               <CartesianGrid {...grid} />
               <XAxis dataKey="label" {...ejes} />
               <YAxis {...ejes} tickFormatter={compacto} width={64} />
-              <ReferenceLine y={0} stroke="rgba(255,255,255,.25)" />
+              <ReferenceLine y={0} stroke="rgba(20,26,51,.25)" />
               {tooltip}
               <Bar dataKey="Ingresos" stackId="m" fill="#34d399" radius={[6, 6, 0, 0]} />
               <Bar dataKey="Egresos" stackId="m" fill="#fb7185" radius={[0, 0, 6, 6]} />
@@ -322,7 +322,7 @@ function PagoForm({ t, m, cerrar, listo }: { t: T; m: Partial<Movimiento>; cerra
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" onClick={cerrar}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#141a33]/30 p-4 backdrop-blur-sm" onClick={cerrar}>
       <div className="card w-full max-w-xl p-6" onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-bold text-white">{nuevo ? 'Programar pago' : 'Editar pago'}</h3><button onClick={cerrar} className="ico"><XIcon size={16} /></button></div>
         <div className="grid grid-cols-2 gap-3 text-sm">

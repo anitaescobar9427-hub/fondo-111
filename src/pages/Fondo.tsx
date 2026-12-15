@@ -66,7 +66,7 @@ export default function Fondo() {
   return (
     <>
       <PageHeader eyebrow="Vista de fondo" title={<>El fondo, <span className="grad-text">de un vistazo</span></>}
-        right={<Link to="/mapa" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violeta to-cian px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-violeta/25">Ver el mapa del fondo <ArrowUpRight size={16} className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></Link>}>
+        right={<Link to="/mapa" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violeta to-cian px-4 py-2.5 text-sm font-bold text-[#fff] shadow-lg shadow-violeta/25">Ver el mapa del fondo <ArrowUpRight size={16} className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></Link>}>
         Balance con corte de la Matriz y flujos proyectados ene 2026 – dic 2032. Cifras en millones de pesos.
       </PageHeader>
 
@@ -108,7 +108,7 @@ export default function Fondo() {
               <CartesianGrid {...grid} horizontal={false} vertical />
               <XAxis type="number" {...ejes} tickFormatter={compacto} />
               <YAxis type="category" dataKey="name" {...ejes} width={150} />
-              <ReferenceLine x={0} stroke="rgba(255,255,255,.25)" />
+              <ReferenceLine x={0} stroke="rgba(20,26,51,.25)" />
               {tooltip}
               <Bar dataKey="activos" name="Activos" stackId="a" fill="#8b5cf6" radius={[0, 6, 6, 0]} />
               <Bar dataKey="pasivos" name="Deuda" stackId="a" fill="#fb7185" radius={[6, 0, 0, 6]} />
@@ -126,11 +126,11 @@ export default function Fondo() {
             <CartesianGrid {...grid} />
             <XAxis dataKey="label" {...ejes} interval="preserveStartEnd" minTickGap={16} />
             <YAxis {...ejes} tickFormatter={compacto} width={70} />
-            <ReferenceLine y={0} stroke="rgba(255,255,255,.25)" />
+            <ReferenceLine y={0} stroke="rgba(20,26,51,.25)" />
             {tooltip}
             {flujo.nombres.map((nm, i) => <Bar key={nm} dataKey={nm} name={nm} stackId="f" fill={nm === 'Otros' ? '#3b4675' : PALETA[i % PALETA.length]} />)}
             <Area dataKey="__acum" name="Caja acumulada" type="monotone" stroke="#22d3ee" strokeWidth={2.5} fill="url(#gAcum)" />
-            <Line dataKey="__total" name="Flujo neto del periodo" type="monotone" stroke="#ffffff" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />
+            <Line dataKey="__total" name="Flujo neto del periodo" type="monotone" stroke="#141a33" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />
           </ComposedChart>
         </Chart>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400">
@@ -143,12 +143,12 @@ export default function Fondo() {
         <Card className="xl:col-span-3" title="Asignación de capital" subtitle="Cada burbuja es un proyecto: a la derecha genera caja en los próximos 12 meses, arriba tiene más patrimonio. Tamaño = activos.">
           <Chart h={340}>
             <ScatterChart margin={{ left: 8, right: 24, top: 10 }}>
-              <CartesianGrid stroke="rgba(255,255,255,.06)" />
+              <CartesianGrid stroke="rgba(20,26,51,.06)" />
               <XAxis type="number" dataKey="x" name="Flujo 12 m" {...ejes} tickFormatter={compacto} />
               <YAxis type="number" dataKey="y" name="Posición neta" {...ejes} tickFormatter={compacto} width={70} />
               <ZAxis type="number" dataKey="z" range={[60, 1400]} />
-              <ReferenceLine x={0} stroke="rgba(255,255,255,.25)" />
-              <ReferenceLine y={0} stroke="rgba(255,255,255,.25)" />
+              <ReferenceLine x={0} stroke="rgba(20,26,51,.25)" />
+              <ReferenceLine y={0} stroke="rgba(20,26,51,.25)" />
               <Tooltip cursor={false} content={({ active, payload }) => {
                 if (!active || !payload?.length) return null
                 const p = payload[0].payload as typeof scatter[number]
@@ -181,7 +181,7 @@ export default function Fondo() {
               <CartesianGrid {...grid} />
               <XAxis dataKey="label" {...ejes} />
               <YAxis {...ejes} tickFormatter={compacto} width={70} />
-              <ReferenceLine y={0} stroke="rgba(255,255,255,.25)" />
+              <ReferenceLine y={0} stroke="rgba(20,26,51,.25)" />
               {tooltip}
               <Bar dataKey="proyectado" name="Proyectado" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
             </BarChart>
