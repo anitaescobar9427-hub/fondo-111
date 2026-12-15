@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 
-export type Empresa = { id: string; nombre: string; sigla: string; orden: number }
-export type Cuenta = { id: string; empresa_id: string; banco: string; numero: string | null; activa: boolean; principal: boolean; orden: number }
+export type Empresa = { id: string; nombre: string; sigla: string; orden: number; activa: boolean }
+export type Cuenta = { id: string; empresa_id: string; banco: string; numero: string | null; activa: boolean; principal: boolean; orden: number; alias: string[] }
 export type Aprobador = { empresa_id: string; email: string; nombre: string | null }
 export type Saldo = { cuenta_id: string; semana: string; saldo: number; nota: string | null; registrado_por: string | null }
 export type Estado = 'pendiente' | 'aprobado' | 'pagado' | 'aplazado' | 'rechazado'
@@ -11,25 +11,31 @@ export type Movimiento = {
   observacion: string | null; origen: string; recurrente_id: number | null
   decidido_por: string | null; decidido_en: string | null; pagado_en: string | null
 }
-export type Tesoreria = { empresas: Empresa[]; cuentas: Cuenta[]; aprobadores: Aprobador[]; saldos: Saldo[]; movimientos: Movimiento[]; email: string; rol: string | null }
+export type Ejecutado = {
+  id: number; empresa_id: string | null; cuenta_id: string | null; banco_texto: string | null; fecha: string; descripcion: string | null
+  centro_costo: string | null; concepto: string | null; valor: number; nota: string | null; movimiento_id: number | null
+}
+export type Tesoreria = { empresas: Empresa[]; cuentas: Cuenta[]; aprobadores: Aprobador[]; saldos: Saldo[]; movimientos: Movimiento[]; ejecutados: Ejecutado[]; email: string; rol: string | null }
 
 export async function cargarTesoreria(): Promise<Tesoreria> {
   const sb = supabase!
-  const [{ data: u }, e, c, a, s, m] = await Promise.all([
+  const [{ data: u }, e, c, a, s, m, x] = await Promise.all([
     sb.auth.getUser(),
     sb.from('empresas').select('*').order('orden'),
     sb.from('cuentas').select('*').order('orden'),
     sb.from('aprobadores').select('*'),
     sb.from('saldos').select('*'),
     sb.from('movimientos').select('*').order('fecha').limit(5000),
+    sb.from('ejecutados').select('id,empresa_id,cuenta_id,banco_texto,fecha,descripcion,centro_costo,concepto,valor,nota,movimiento_id').order('fecha').limit(20000),
   ])
-  for (const r of [e, c, a, s, m]) if (r.error) throw r.error
+  for (const r of [e, c, a, s, m, x]) if (r.error) throw r.error
   const email = u.user?.email ?? ''
   const { data: mi } = await sb.from('miembros').select('rol').eq('user_id', u.user?.id ?? '').maybeSingle()
   return {
     empresas: e.data!, cuentas: c.data!, aprobadores: a.data!,
     saldos: s.data!.map(x => ({ ...x, saldo: +x.saldo })),
-    movimientos: m.data!.map(x => ({ ...x, valor: +x.valor })),
+    movimientos: m.data!.map(r => ({ ...r, valor: +r.valor })),
+    ejecutados: x.data!.map(r => ({ ...r, valor: +r.valor })),
     email, rol: (mi as { rol?: string } | null)?.rol ?? null,
   }
 }
@@ -161,6 +167,50 @@ export function leerPendientes(rows: unknown[][], anio: number): FilaImport[] {
       concepto: cK >= 0 ? String(r[cK] ?? '').trim() || null : null,
       observacion: cO >= 0 ? String(r[cO] ?? '').trim() || null : null,
     })
+  }
+  return out
+}
+
+/* ---------- Archivo diario de lo ejecutado (hoja BASE DE DATOS) ---------- */
+export const normBanco = (s: unknown) => String(s ?? '').trim().toUpperCase().replace(/\s+/g, ' ')
+export type FilaEjecutado = Omit<Ejecutado, 'id' | 'movimiento_id'> & { clave: string; duplicado?: boolean }
+export const claveEjecutado = (e: { empresa_id: string | null; fecha: string; descripcion: string | null; valor: number }) =>
+  `${e.empresa_id}|${e.fecha}|${normBanco(e.descripcion)}|${Math.round(e.valor * 100)}`
+
+/** Lee las filas del archivo de ejecutado: FECHA, DESCRIPCION, CENTRO DE COSTOS, CONCEPTO, VALOR, [REEMBOLSO], CAJA-BANCO, INGRESO O EGRESO. */
+export function leerEjecutado(rows: unknown[][], empresa: string, cuentas: Cuenta[]): FilaEjecutado[] {
+  const t = (rows[0] ?? []).map(c => sinTildes(String(c ?? '')))
+  const ix = (k: string) => t.findIndex(x => x.includes(k))
+  const cF = ix('fecha'), cD = ix('descrip'), cC = ix('centro'), cK = ix('concepto'), cV = ix('valor'), cB = ix('caja'), cT = ix('ingreso')
+  if (cF < 0 || cV < 0 || cB < 0) throw new Error('La hoja no tiene las columnas FECHA, VALOR y CAJA-BANCO en la primera fila.')
+  const alias = new Map<string, string>()
+  for (const c of cuentas.filter(c => c.empresa_id === empresa)) for (const a of c.alias ?? []) alias.set(normBanco(a), c.id)
+  const out: FilaEjecutado[] = []
+  for (const r of rows.slice(1)) {
+    const v = r[cV]
+    if (typeof v !== 'number' || v === 0) continue
+    let banco = r[cB], tipo = r[cT]
+    if (['EGRESO', 'INGRESO'].includes(normBanco(banco))) { tipo = banco; banco = typeof r[cB - 1] === 'string' ? r[cB - 1] : null }
+    const notas: string[] = []
+    let fecha = leerFecha(r[cF], new Date().getFullYear())
+    if (!fecha && typeof r[cF] === 'string') {
+      const m = (r[cF] as string).match(/^(\d{1,2})\/(\d{2})\d?\/(\d{4})/)
+      if (m) { fecha = `${m[3]}-${m[2]}-${m[1].padStart(2, '0')}`; notas.push(`fecha corregida de "${r[cF]}"`) }
+    }
+    if (!fecha) continue
+    if (+fecha.slice(0, 4) > new Date().getFullYear() + 1) { notas.push(`fecha corregida de ${fecha}`); fecha = `${new Date().getFullYear()}${fecha.slice(4)}` }
+    const extra = r.slice(Math.max(cB, cT) + 1).filter(x => x !== null && x !== undefined && x !== '').map(String)
+    if (extra.length) notas.push('revisión: ' + extra.join(' / '))
+    if (!tipo) notas.push('sin tipo: se tomó como egreso')
+    const cuenta = banco ? alias.get(normBanco(banco)) ?? null : null
+    if (banco && !cuenta) notas.push('banco no reconocido')
+    const fila = {
+      empresa_id: empresa, cuenta_id: cuenta, banco_texto: banco ? String(banco) : null, fecha,
+      descripcion: String(r[cD] ?? '').trim() || null, centro_costo: cC >= 0 && r[cC] ? String(r[cC]).trim() : null,
+      concepto: cK >= 0 && r[cK] ? String(r[cK]).trim() : null,
+      valor: Math.round((normBanco(tipo) === 'INGRESO' ? 1 : -1) * v * 100) / 100, nota: notas.join('; ') || null,
+    }
+    out.push({ ...fila, clave: claveEjecutado(fila) })
   }
   return out
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts'
-import { AlertTriangle, ArrowDownRight, Banknote, Check, ChevronLeft, ChevronRight, Clock, FileSpreadsheet, Pencil, Plus, Repeat, ShieldCheck, Trash2, Wallet, X as XIcon } from 'lucide-react'
+import { AlertTriangle, ArrowDownRight, Banknote, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, FileCheck2, FileSpreadsheet, Pencil, Plus, Repeat, ShieldCheck, Trash2, Wallet, X as XIcon } from 'lucide-react'
 import { PageHeader } from '../components/Layout'
 import { Card, Chip, Kpi, Segmented, Vacio, type Tone } from '../components/ui'
 import { Chart, ejes, grid, tooltip } from '../components/charts'
@@ -11,6 +11,7 @@ import {
   type Cuenta, type Estado, type Movimiento, type Tesoreria as T,
 } from '../lib/tesoreria'
 import ImportarExcel from '../components/ImportarExcel'
+import ImportarEjecutado from '../components/ImportarEjecutado'
 
 const ESTADO: Record<Estado, { label: string; tone: Tone }> = {
   pendiente: { label: 'Por aprobar', tone: 'ambar' },
@@ -58,9 +59,11 @@ type VistaProps = {
 
 export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editando, setEditando, importar, setImportar, aviso, setAviso }: VistaProps) {
   const sb = supabase!
+  const [cargarEj, setCargarEj] = useState(false)
+  const empresas = t.empresas.filter(e => e.activa)
   const puedeEditar = t.rol === 'admin' || t.rol === 'editor'
   const esAprobador = (e: string) => t.aprobadores.some(a => a.empresa_id === e && a.email.toLowerCase() === t.email.toLowerCase())
-  const cuentas = useMemo(() => t.cuentas.filter(c => emp === 'todas' || c.empresa_id === emp), [t, emp])
+  const cuentas = useMemo(() => t.cuentas.filter(c => (emp === 'todas' ? t.empresas.find(e => e.id === c.empresa_id)?.activa : c.empresa_id === emp)), [t, emp])
   const empresaDe = (id: string) => t.empresas.find(e => e.id === id)
   const cuentaNombre = (id: string | null) => { const c = t.cuentas.find(x => x.id === id); return c ? c.banco : '—' }
 
@@ -88,20 +91,25 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
     ? accion(sb.from('saldos').delete().eq('cuenta_id', c.id).eq('semana', sem), `Se quitó el saldo real de ${c.banco}.`)
     : accion(sb.from('saldos').upsert({ cuenta_id: c.id, semana: sem, saldo: v }), `Saldo real de ${c.banco} al ${fechaLarga(sem)} guardado.`)
 
+  const ids = new Set(cuentas.map(c => c.id))
+  const ejDe = (w: string) => t.ejecutados.filter(x => (emp === 'todas' ? t.empresas.find(e => e.id === x.empresa_id)?.activa : x.empresa_id === emp) && x.fecha >= w && x.fecha <= sumarDias(w, 6) && (!x.cuenta_id || ids.has(x.cuenta_id)))
+  const salidasReales = (w: string) => -ejDe(w).filter(x => x.valor < 0).reduce((a, x) => a + x.valor, 0)
+  const ejSemana = ejDe(sem).sort((a, b) => b.fecha.localeCompare(a.fecha) || a.valor - b.valor)
   const chart = proy.total.map(f => ({ label: fechaCorta(f.semana), Egresos: -f.egresos, Ingresos: f.ingresos, 'Caja final': f.final }))
 
   return (
     <div>
       <PageHeader eyebrow="Tesorería" title="Cajas y programación de pagos"
         right={<div className="flex flex-wrap items-center gap-2">
-          {puedeEditar && <button className="btn" onClick={() => setImportar(true)}><FileSpreadsheet size={15} /> Importar Excel</button>}
-          {puedeEditar && <button className="btn btn-pri" onClick={() => setEditando({ fecha: sem < lunesHoy ? lunesHoy : sem, tipo: 'egreso', empresa_id: emp === 'todas' ? t.empresas[0]?.id : emp })}><Plus size={15} /> Nuevo pago</button>}
+          {puedeEditar && <button className="btn" onClick={() => setCargarEj(true)}><FileCheck2 size={15} /> Cargar ejecutado</button>}
+          {puedeEditar && <button className="btn" onClick={() => setImportar(true)}><FileSpreadsheet size={15} /> Importar pendientes</button>}
+          {puedeEditar && <button className="btn btn-pri" onClick={() => setEditando({ fecha: sem < lunesHoy ? lunesHoy : sem, tipo: 'egreso', empresa_id: emp === 'todas' ? empresas[0]?.id : emp })}><Plus size={15} /> Nuevo pago</button>}
         </div>}>
         Cada lunes se registra la caja real de cada banco y se programan los pagos de la semana. Lo vencido sin pagar pasa a la semana actual. Las semanas siguientes parten de la caja final proyectada.
       </PageHeader>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Segmented value={emp} onChange={setEmp} options={[{ value: 'todas', label: 'Todas' }, ...t.empresas.map(e => ({ value: e.id, label: e.sigla }))]} />
+        <Segmented value={emp} onChange={setEmp} options={[{ value: 'todas', label: 'Todas' }, ...empresas.map(e => ({ value: e.id, label: e.sigla }))]} />
         <div className="flex items-center gap-2">
           <button className="btn px-2" onClick={() => setSem(sumarDias(sem, -7))} aria-label="Semana anterior"><ChevronLeft size={16} /></button>
           <div className="min-w-[190px] text-center">
@@ -139,7 +147,7 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
           </Chart>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-xs">
-              <thead><tr className="text-left text-ink-400">{['Semana', 'Caja inicial', 'Ingresos', 'Pagos', 'Caja final'].map(h => <th key={h} className="py-1.5 pr-3 font-semibold">{h}</th>)}</tr></thead>
+              <thead><tr className="text-left text-ink-400">{['Semana', 'Caja inicial', 'Ingresos', 'Pagos programados', 'Caja final', 'Salidas reales'].map(h => <th key={h} className="py-1.5 pr-3 font-semibold">{h}</th>)}</tr></thead>
               <tbody>{proy.total.map(f => (
                 <tr key={f.semana} onClick={() => setSem(f.semana)} className={`cursor-pointer border-t border-white/[.04] hover:bg-white/[.03] ${f.semana === sem ? 'text-white' : 'text-ink-300'}`}>
                   <td className="py-1.5 pr-3">{etiquetaSemana(f.semana)}</td>
@@ -147,6 +155,7 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
                   <td className="num pr-3 text-esmeralda">{f.ingresos ? pesos(f.ingresos) : '—'}</td>
                   <td className="num pr-3 text-rosa">{f.egresos ? pesos(f.egresos) : '—'}</td>
                   <td className={`num pr-3 font-semibold ${f.final < 0 ? 'text-rosa' : ''}`}>{pesos(f.final)}</td>
+                  <td className="num pr-3 text-ink-300">{f.semana <= lunesHoy ? pesos(salidasReales(f.semana)) : ''}</td>
                 </tr>))}</tbody>
             </table>
             <div className="mt-1 text-[11px] text-ink-400"><span className="text-esmeralda">●</span> saldo real registrado ese lunes</div>
@@ -155,7 +164,7 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
 
         <Card title="Bancos" subtitle={`Saldo real al lunes ${fechaLarga(sem)}`}>
           <div className="space-y-4">
-            {t.empresas.filter(e => emp === 'todas' || e.id === emp).map(e => {
+            {empresas.filter(e => emp === 'todas' || e.id === emp).map(e => {
               const cs = cuentas.filter(c => c.empresa_id === e.id)
               const aprob = t.aprobadores.filter(a => a.empresa_id === e.id)
               return (
@@ -226,8 +235,33 @@ export function Vista({ t, emp, setEmp, sem, setSem, lunesHoy, recargar, editand
         <p className="mt-3 text-xs text-ink-400">Aprueban y rechazan solo los aprobadores de cada empresa. Si alguien cambia el valor, la fecha o el banco de un pago aprobado, vuelve a quedar por aprobar.</p>
       </Card>
 
+      <Card className="mt-4" title={`Lo ejecutado en la semana del ${etiquetaSemana(sem)}`}
+        subtitle="Según el archivo diario de pagos de cada empresa. Los que coinciden con un pago programado aparecen conciliados."
+        right={<div className="flex gap-2"><Chip tone="rosa">Salidas {pesos(-ejSemana.filter(x => x.valor < 0).reduce((a, x) => a + x.valor, 0))}</Chip><Chip tone="esmeralda">Entradas {pesos(ejSemana.filter(x => x.valor > 0).reduce((a, x) => a + x.valor, 0))}</Chip></div>}>
+        {ejSemana.length === 0 ? <Vacio>{sem > lunesHoy ? 'Semana futura: todavía no hay nada ejecutado.' : 'No hay movimientos ejecutados cargados para esta semana. Usa “Cargar ejecutado” con el archivo de base de datos de pagos.'}</Vacio> : (
+          <div className="max-h-[480px] overflow-auto">
+            <table className="w-full min-w-[900px] text-sm">
+              <thead className="sticky top-0 bg-ink-900"><tr className="text-left text-[11px] uppercase tracking-wider text-ink-400">
+                {['Fecha', 'Descripción', 'Centro de costo', 'Concepto', 'Empresa · banco', 'Valor', ''].map(h => <th key={h} className="px-2 py-2 font-semibold">{h}</th>)}
+              </tr></thead>
+              <tbody>{ejSemana.map(x => (
+                <tr key={x.id} className="border-t border-white/[.05] align-top">
+                  <td className="whitespace-nowrap px-2 py-2 text-white">{fechaCorta(x.fecha)}</td>
+                  <td className="max-w-[360px] px-2 py-2 text-white">{x.descripcion}{x.nota && <div className="text-[11px] text-ambar">{x.nota}</div>}</td>
+                  <td className="px-2 py-2 text-xs text-ink-300">{x.centro_costo ?? '—'}</td>
+                  <td className="px-2 py-2 text-xs text-ink-300">{x.concepto ?? '—'}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-xs text-ink-300">{empresaDe(x.empresa_id ?? '')?.sigla} · {x.cuenta_id ? cuentaNombre(x.cuenta_id) : (x.banco_texto ?? 'sin banco')}</td>
+                  <td className={`num whitespace-nowrap px-2 py-2 text-right font-semibold ${x.valor > 0 ? 'text-esmeralda' : 'text-white'}`}>{pesos(x.valor, true)}</td>
+                  <td className="whitespace-nowrap px-2 py-2">{x.movimiento_id && <span className="flex items-center gap-1 text-[11px] text-esmeralda"><CheckCircle2 size={12} /> conciliado</span>}</td>
+                </tr>))}</tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {cargarEj && <ImportarEjecutado t={t} empresa={emp === 'todas' ? undefined : emp} cerrar={() => setCargarEj(false)} listo={msg => { setCargarEj(false); setAviso(msg); recargar() }} />}
       {editando && <PagoForm t={t} m={editando} cerrar={() => setEditando(null)} listo={msg => { setEditando(null); setAviso(msg); recargar() }} />}
-      {importar && <ImportarExcel t={t} empresa={emp === 'todas' ? t.empresas[0]?.id : emp} cerrar={() => setImportar(false)} listo={msg => { setImportar(false); setAviso(msg); recargar() }} />}
+      {importar && <ImportarExcel t={t} empresa={emp === 'todas' ? empresas[0]?.id : emp} cerrar={() => setImportar(false)} listo={msg => { setImportar(false); setAviso(msg); recargar() }} />}
     </div>
   )
 }
@@ -292,7 +326,7 @@ function PagoForm({ t, m, cerrar, listo }: { t: T; m: Partial<Movimiento>; cerra
       <div className="card w-full max-w-xl p-6" onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-bold text-white">{nuevo ? 'Programar pago' : 'Editar pago'}</h3><button onClick={cerrar} className="ico"><XIcon size={16} /></button></div>
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <label className="lbl">Empresa<select className="inp" value={f.empresa_id} onChange={e => setF({ ...f, empresa_id: e.target.value, cuenta_id: '' })}>{t.empresas.map(e => <option key={e.id} value={e.id}>{e.sigla}</option>)}</select></label>
+          <label className="lbl">Empresa<select className="inp" value={f.empresa_id} onChange={e => setF({ ...f, empresa_id: e.target.value, cuenta_id: '' })}>{t.empresas.filter(e => e.activa).map(e => <option key={e.id} value={e.id}>{e.sigla}</option>)}</select></label>
           <label className="lbl">Banco<select className="inp" value={f.cuenta_id} onChange={set('cuenta_id')}><option value="">Principal de la empresa</option>{cuentas.map(c => <option key={c.id} value={c.id}>{c.banco}{c.activa ? '' : ' (inactiva)'}</option>)}</select></label>
           <label className="lbl">Tipo<select className="inp" value={f.tipo} onChange={set('tipo')}><option value="egreso">Pago (egreso)</option><option value="ingreso">Ingreso</option></select></label>
           <label className="lbl">Fecha de vencimiento<input type="date" className="inp" value={f.fecha} onChange={set('fecha')} /></label>
