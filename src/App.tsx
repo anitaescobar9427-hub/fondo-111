@@ -12,6 +12,7 @@ import Proyectos from './pages/Proyectos'
 import Proyecto from './pages/Proyecto'
 import Deuda from './pages/Deuda'
 import Login from './pages/Login'
+import Tesoreria from './pages/Tesoreria'
 
 function Rutas({ data, modo }: { data: FondoData; modo: 'local' | 'nube' }) {
   return (
@@ -24,6 +25,7 @@ function Rutas({ data, modo }: { data: FondoData; modo: 'local' | 'nube' }) {
             <Route path="proyectos" element={<Proyectos />} />
             <Route path="proyectos/:id" element={<Proyecto />} />
             <Route path="deuda" element={<Deuda />} />
+            <Route path="tesoreria" element={<Tesoreria local={modo === 'local'} />} />
           </Route>
         </Routes>
       </HashRouter>

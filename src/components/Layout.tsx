@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Network, FolderKanban, Landmark, LogOut } from 'lucide-react'
+import { LayoutDashboard, Network, FolderKanban, Landmark, LogOut, Wallet } from 'lucide-react'
 import { useFondo } from '../lib/store'
 import { supabase } from '../lib/supabase'
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: '/mapa', label: 'Mapa del fondo', icon: Network },
   { to: '/proyectos', label: 'Proyectos', icon: FolderKanban },
   { to: '/deuda', label: 'Deuda y acreedores', icon: Landmark },
+  { to: '/tesoreria', label: 'Tesorería', icon: Wallet },
 ]
 
 export default function Layout({ modo }: { modo: 'local' | 'nube' }) {

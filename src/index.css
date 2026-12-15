@@ -49,3 +49,16 @@ body {
 .react-flow__attribution { display: none; }
 @keyframes dash { to { stroke-dashoffset: -20; } }
 .edge-flow { stroke-dasharray: 6 4; animation: dash 1s linear infinite; }
+
+/* Controles de formularios (Tesorería) */
+.btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: .75rem; border: 1px solid rgba(255,255,255,.08); background: rgba(7,10,22,.6); padding: .45rem .8rem; font-size: .78rem; font-weight: 600; color: #d6dbf5; transition: all .15s; }
+.btn:hover { color: #fff; border-color: rgba(139,92,246,.45); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-pri { border-color: transparent; background: linear-gradient(90deg, #8b5cf6, #22d3ee); color: #fff; box-shadow: 0 6px 20px -8px rgba(139,92,246,.6); }
+.inp { width: 100%; border-radius: .6rem; border: 1px solid rgba(255,255,255,.08); background: rgba(7,10,22,.7); padding: .45rem .65rem; font-size: .85rem; color: #fff; outline: none; }
+.inp:focus { border-color: rgba(34,211,238,.6); }
+.inp:disabled { opacity: .7; }
+select.inp option { background: #0d1224; }
+.lbl { display: flex; flex-direction: column; gap: .3rem; font-size: .72rem; font-weight: 600; color: #a3abd1; }
+.ico { display: grid; place-items: center; height: 1.85rem; width: 1.85rem; border-radius: .55rem; color: #a3abd1; transition: background .15s; }
+.ico:hover { background: rgba(255,255,255,.07); color: #fff; }

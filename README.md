@@ -41,3 +41,7 @@ npx vite build --mode vista-local   # sale en dist-local/index.html
 
 ## Base de datos
 Las migraciones están en `supabase/migrations/`. Tablas: `centros`, `flujos` (proyectado y real por mes), `lineas_ingreso`, `balance`, `deudas`, `entidades` y `relaciones` (el mapa), `miembros`, `invitaciones`, `configuracion`.
+
+## Tesorería
+
+Página **Tesorería** (`/tesoreria`): caja real de cada banco cada lunes, programación de pagos semana a semana, proyección de las próximas 12 semanas, aprobaciones por empresa (solo el aprobador de cada empresa aprueba o rechaza) e importación del archivo de pendientes en Excel. Esquema en `supabase/migrations/20261215000001_tesoreria.sql`. Las empresas, cuentas, aprobadores y pagos viven solo en Supabase.
